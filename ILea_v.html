@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>INEA – Seguimiento de Alumnos</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    button {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #0d1b2a;
+      --card: #112233;
+      --card2: #162d40;
+      --primary: #7ecec4;
+      --primary-light: #a8e6e0;
+      --primary-dark: #4da8a0;
+      --accent: #40e0d0;
+      --accent2: #5bc8c0;
+      --accent-aqua: #00bcd4;
+      --accent-sky: #b3dff5;
+      --accent-beige: #e8d9c0;
+      --accent-teal: #2ec4b6;
+      --text: #eaf4f8;
+      --muted: #7aa0b8;
+      --border: #1e3a50;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    button,
+    .chip,
+    .obs-chip,
+    .date-chip,
+    .student-card,
+    .add-btn,
+    .save-btn,
+    .session-badge,
+    .activity-num {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 80% 0%, rgba(46, 196, 182, .08) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 100%, rgba(0, 188, 212, .06) 0%, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 430px;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, #0d2e3d 0%, #0e3d4a 60%, #124d52 100%);
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, .5), 0 1px 0 rgba(126, 206, 196, .15);
+    }
+
+    .top-bar h1 {
+      font-family: 'Fraunces', serif;
+      color: #fff;
+      font-size: 22px;
+      letter-spacing: -.5px;
+    }
+
+    .top-bar .subtitle {
+      color: rgba(255, 255, 255, .75);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, .2);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, .35);
+    }
+
+    .screen {
+      display: none;
+      padding: 20px;
+      padding-bottom: 90px;
+      animation: fadeUp .3s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .add-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-teal), var(--primary));
+      color: #05201e;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 14px rgba(64, 224, 208, .25);
+      transition: transform .15s;
+    }
+
+    .add-btn:active {
+      transform: scale(.97);
+    }
+
+    .student-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform .15s;
+      border: 2px solid transparent;
+    }
+
+    .student-card:active {
+      transform: scale(.98);
+    }
+
+    .student-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-aqua));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #05201e;
+      font-size: 16px;
+      font-weight: 900;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .student-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .student-info {
+      flex: 1;
+    }
+
+    .student-name {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .student-meta {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
+    .session-badge {
+      background: linear-gradient(135deg, var(--accent-teal), var(--primary));
+      color: #05201e;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent-beige);
+      margin: 20px 0 10px;
+      opacity: .7;
+    }
+
+    .profile-hero {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .profile-hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-avatar-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-aqua));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-avatar-wrap .avatar-initial {
+      color: #05201e;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .avatar-change-hint {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, .5);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+      padding: 3px;
+      font-weight: 700;
+    }
+
+    .profile-name {
+      font-family: 'Fraunces', serif;
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sessions-counter {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 3px;
+    }
+
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .dates-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .date-chip {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .date-chip.active,
+    .date-chip:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #05201e;
+    }
+
+    .session-block {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .remove-activity-btn {
+      background: rgba(126, 206, 196, .12);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 5px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+      appearance: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: none;
+      min-height: 70px;
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-wrap {
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .slider-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .slider-fill {
+      height: 100%;
+      background: var(--accent2);
+      border-radius: 4px;
+      transition: width .2s;
+    }
+
+    input[type="range"] {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 0;
+      width: 100%;
+      opacity: 0;
+      cursor: pointer;
+      height: 24px;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .slider-ticks span {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--card2);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .chip.selected {
+      background: var(--accent-sky);
+      border-color: var(--accent-sky);
+      color: #0a1f2e;
+    }
+
+    .chip.green.selected {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #05201e;
+    }
+
+    .obs-chip {
+      background: var(--card2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: space-between;
+    }
+
+    .obs-chip.selected {
+      background: rgba(126, 206, 196, .15);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .obs-chip .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .obs-chip-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .obs-add-btn {
+      background: var(--card2);
+      color: var(--accent);
+      border: 2px dashed var(--accent);
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+
+    .obs-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .obs-input-row input {
+      flex: 1;
+    }
+
+    .obs-confirm-btn {
+      background: var(--accent-teal);
+      color: #05201e;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 42px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .obs-cancel-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 42px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .obs-delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 0 0 0 4px;
+      opacity: .6;
+      transition: opacity .15s, color .15s;
+    }
+
+    .obs-delete-btn:hover {
+      opacity: 1;
+      color: var(--primary);
+    }
+
+    .save-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-aqua));
+      color: #04181c;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(64, 224, 208, .25);
+      transition: transform .15s;
+      margin-top: 16px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .save-btn * {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .save-btn:active {
+      transform: scale(.97);
+    }
+
+    .new-session-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--accent);
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: background .15s;
+    }
+
+    .new-session-btn:hover {
+      background: rgba(64, 224, 208, .06);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px 40px;
+      width: 100%;
+      max-width: 430px;
+      animation: slideUp .3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%)
+      }
+
+      to {
+        transform: translateY(0)
+      }
+    }
+
+    .modal h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .modal-cancel {
+      background: var(--bg);
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity .3s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty .icon {
+      font-size: 54px;
+      margin-bottom: 12px;
+    }
+
+    .empty p {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .delete-profile-btn {
+      background: rgba(255, 80, 80, .1);
+      color: #ff7070;
+      border: 1.5px solid rgba(255, 80, 80, .25);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .delete-profile-btn:hover {
+      background: rgba(255, 80, 80, .2);
+    }
+
+    .delete-confirm-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #c0392b, #e74c3c);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 14px rgba(231, 76, 60, .3);
+    }
+
+    #avatar-upload {
+      display: none;
+    }
+
+    .activity-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .activity-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      background: rgba(126, 206, 196, .15);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .date-chip-input {
+      background: var(--bg);
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      width: 130px;
+    }
+
+    .session-history-item {
+      background: var(--card2);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .session-history-date {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-sky);
+      margin-bottom: 6px;
+    }
+
+    .session-history-row {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .session-history-row strong {
+      color: var(--text);
+    }
+
+    /* ── Search bar ── */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+    .add-btn-compact {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent-teal), var(--primary));
+      color: #05201e;
+      border: none;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(64,224,208,.25);
+      transition: transform .15s;
+    }
+    .add-btn-compact:active { transform: scale(.93); }
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px 10px 38px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-wrap input:focus { border-color: var(--primary); }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+      opacity: .5;
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+    }
+    .search-clear.visible { display: block; }
+
+    /* ── Past session btn ── */
+    .past-session-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--muted);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: border-color .15s, color .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .past-session-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ── Past date picker row ── */
+    .past-date-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 14px;
+      border: 2px solid var(--primary);
+    }
+    .past-date-row.visible { display: flex; }
+    .past-date-row label { 
+      font-size: 12px; font-weight: 800; color: var(--primary); 
+      text-transform: uppercase; letter-spacing: .5px; white-space: nowrap;
+      margin: 0;
+    }
+    .past-date-row input[type="date"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      padding: 0;
+    }
+    .past-date-ok {
+      background: var(--accent-teal);
+      color: #04181c;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Loading overlay */
+    #fb-loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(13, 27, 42, .93);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    #fb-loading.show {
+      display: flex;
+    }
+
+    #fb-loading .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid #1e3a50;
+      border-top-color: #7ecec4;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #fb-loading-msg {
+      color: #7ecec4;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: .4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Loading overlay -->
+  <div id="fb-loading">
+    <div class="spinner"></div>
+    <div id="fb-loading-msg">Conectando con Firebase…</div>
+  </div>
+
+  <div class="top-bar" id="top-bar">
+    <div>
+      <h1>INEA 📚</h1>
+      <div class="subtitle">Seguimiento de Alumnos</div>
+    </div>
+  </div>
+
+  <!-- SCREEN: LIST -->
+  <div class="screen active" id="screen-list">
+    <div style="height:14px"></div>
+    <div class="list-toolbar">
+      <button class="add-btn-compact" onclick="APP.openAddStudent()">＋</button>
+      <div class="search-wrap" style="flex:1;margin-bottom:0">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="student-search" placeholder="Buscar alumno…" oninput="APP.filterStudents(this.value)">
+        <button class="search-clear" id="search-clear-btn" onclick="APP.clearSearch()">✕</button>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:14px">Mis Alumnos</div>
+    <div id="student-list-container"></div>
+    <div class="empty" id="empty-state" style="display:none">
+      <div class="icon">👦</div>
+      <p>Aún no tienes alumnos.<br>¡Agrega el primero!</p>
+    </div>
+    <div class="empty" id="no-results-state" style="display:none">
+      <div class="icon">🔎</div>
+      <p>No se encontró ningún alumno.</p>
+    </div>
+  </div>
+
+  <!-- SCREEN: PROFILE -->
+  <div class="screen" id="screen-profile">
+    <div style="height:12px"></div>
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap" onclick="APP.triggerAvatarUpload()" id="profile-avatar-wrap">
+        <div class="avatar-initial" id="profile-avatar-initial">?</div>
+        <div class="avatar-change-hint">Foto</div>
+      </div>
+      <div class="profile-hero-info">
+        <div class="profile-name" id="profile-name-display">—</div>
+        <div class="sessions-counter">📅 <span id="profile-sessions-count">0</span> sesiones</div>
+        <div class="profile-actions">
+          <button class="delete-profile-btn" onclick="APP.openModal('modal-delete-student')">🗑 Eliminar</button>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Fechas de Asistencia</div>
+    <div class="dates-container" id="dates-container"></div>
+    <button class="add-btn" style="margin-bottom:8px" onclick="APP.showNewSessionForm()">+ Sesión de Hoy</button>
+    <button class="past-session-btn" onclick="APP.togglePastDatePicker()">📅 Registrar sesión pasada</button>
+    <div class="past-date-row" id="past-date-row">
+      <label>Fecha</label>
+      <input type="date" id="past-date-input" max="">
+      <button class="past-date-ok" onclick="APP.startPastSession()">Iniciar</button>
+      <button class="obs-cancel-btn" style="height:34px;padding:0 10px" onclick="APP.togglePastDatePicker()">✕</button>
+    </div>
+    <div id="session-view-area"></div>
+  </div>
+
+  <!-- MODAL: Eliminar alumno -->
+  <div class="modal-overlay" id="modal-delete-student">
+    <div class="modal">
+      <div style="text-align:center;margin-bottom:16px;font-size:40px">⚠️</div>
+      <h2 style="text-align:center">Eliminar perfil</h2>
+      <p style="color:var(--muted);text-align:center;font-size:14px;margin-bottom:20px">
+        ¿Segura que quieres eliminar a
+        <strong id="delete-student-name-label" style="color:var(--text)"></strong>?
+        Se borrarán todas sus sesiones y no se puede deshacer.
+      </p>
+      <button class="delete-confirm-btn" onclick="APP.confirmDeleteStudent()">Sí, eliminar</button>
+      <button class="modal-cancel" onclick="APP.closeModal('modal-delete-student')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: NUEVA SESIÓN -->
+  <div class="screen" id="screen-session">
+    <div style="height:16px"></div>
+    <div id="activities-container"></div>
+    <button class="new-session-btn" onclick="APP.addActivity()">+ Agregar Actividad</button>
+    <button class="save-btn" onclick="APP.saveSession()">✓</button>
+  </div>
+
+  <!-- MODAL: Agregar alumno -->
+  <div class="modal-overlay" id="modal-add-student">
+    <div class="modal">
+      <h2>Nuevo Alumno</h2>
+      <div class="form-row">
+        <label>Nombre completo</label>
+        <input type="text" id="new-student-name" placeholder="Ej: Antonio García" />
+      </div>
+      <button class="add-btn" onclick="APP.confirmAddStudent()">Agregar Alumno</button>
+      <button class="modal-cancel" onclick="APP.closeModal('modal-add-student')">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <input type="file" id="avatar-upload" accept="image/*" onchange="APP.handleAvatarUpload(event)">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FIREBASE SDK  (type="module" — scope aislado, se expone
+       todo lo necesario mediante window.APP al final)
+       ═══════════════════════════════════════════════════════════ -->
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore, collection, doc,
+      getDocs, setDoc, deleteDoc, getDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    /* ── Config ─────────────────────────────────────────────── */
+    const firebaseConfig = {
+      apiKey: "AIzaSyAn6MRes1zDNwmQ14AqzhEXfwEgiIoohQk",
+      authDomain: "ilea-alumnos.firebaseapp.com",
+      projectId: "ilea-alumnos",
+      storageBucket: "ilea-alumnos.firebasestorage.app",
+      messagingSenderId: "732029132852",
+      appId: "1:732029132852:web:2e7f0cc31e9784c26aaa61",
+      measurementId: "G-K6QW0D1HJ5"
+    };
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(fbApp);
+
+    /* ── Estado ─────────────────────────────────────────────── */
+    let students = [];
+    let currentStudentId = null;
+    let currentSessionDate = null;
+    let activities = [];
+    let sessionDuration = null;
+    let selectedDate = null;
+
+    const DEFAULT_OBS = ['Fichas de Atención', 'Fichas de Comprensión', 'Fichas de Memoria'];
+    let obsOptions = [...DEFAULT_OBS];
+
+    /* ── Loading overlay ────────────────────────────────────── */
+    function showLoading(msg = 'Cargando…') {
+      document.getElementById('fb-loading-msg').textContent = msg;
+      document.getElementById('fb-loading').classList.add('show');
+    }
+    function hideLoading() {
+      document.getElementById('fb-loading').classList.remove('show');
+    }
+
+    /* ── Toast ──────────────────────────────────────────────── */
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* ── Firestore: guardar / cargar ────────────────────────── */
+    async function saveStudent(s) {
+      await setDoc(doc(db, 'students', s.id), s);
+    }
+
+    async function save() {
+      const s = students.find(x => x.id === currentStudentId);
+      if (!s) return;
+      try { await saveStudent(s); }
+      catch (e) { showToast('⚠️ Error al guardar'); console.error(e); }
+    }
+
+    async function saveObs() {
+      try { await setDoc(doc(db, 'settings', 'obs'), { options: obsOptions }); }
+      catch (e) { console.error('saveObs error:', e); }
+    }
+
+    async function loadData() {
+      showLoading('Conectando con Firebase…');
+      try {
+        const snap = await getDocs(collection(db, 'students'));
+        students = snap.docs.map(d => d.data());
+
+        const obsSnap = await getDoc(doc(db, 'settings', 'obs'));
+        if (obsSnap.exists()) {
+          obsOptions = obsSnap.data().options || [...DEFAULT_OBS];
+        } else {
+          obsOptions = [...DEFAULT_OBS];
+          await setDoc(doc(db, 'settings', 'obs'), { options: obsOptions });
+        }
+      } catch (e) {
+        console.error('loadData error:', e);
+        showToast('⚠️ Error de conexión con Firebase');
+      } finally {
+        hideLoading();
+        renderStudentList();
+      }
+    }
+
+    /* ── Pantallas ──────────────────────────────────────────── */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    /* ── Lista de alumnos ───────────────────────────────────── */
+    function renderStudentList(filter) {
+      const q = (filter !== undefined ? filter : (document.getElementById('student-search') ? document.getElementById('student-search').value : '')).toLowerCase().trim();
+      const container = document.getElementById('student-list-container');
+      const empty = document.getElementById('empty-state');
+      const noResults = document.getElementById('no-results-state');
+      container.innerHTML = '';
+      if (!students.length) { empty.style.display = ''; if (noResults) noResults.style.display = 'none'; return; }
+      empty.style.display = 'none';
+      const filtered = q ? students.filter(s => s.name.toLowerCase().includes(q)) : students;
+      if (noResults) noResults.style.display = (!filtered.length && q) ? '' : 'none';
+      filtered.forEach(s => {
+        const count = s.sessions ? s.sessions.length : 0;
+        const card = document.createElement('div');
+        card.className = 'student-card';
+        const ini = s.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        card.innerHTML = `
+          <div class="student-avatar">${s.photo ? `<img src="${s.photo}" alt="">` : ini}</div>
+          <div class="student-info">
+            <div class="student-name">${s.name}</div>
+            <div class="student-meta">${count} sesión${count !== 1 ? 'es' : ''} registrada${count !== 1 ? 's' : ''}</div>
+          </div>
+          <div class="session-badge">${count}</div>`;
+        card.onclick = () => openProfile(s.id);
+        container.appendChild(card);
+      });
+    }
+
+    function filterStudents(val) {
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) clearBtn.classList.toggle('visible', val.length > 0);
+      renderStudentList(val);
+    }
+
+    function clearSearch() {
+      const inp = document.getElementById('student-search');
+      if (inp) inp.value = '';
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) clearBtn.classList.remove('visible');
+      renderStudentList('');
+    }
+
+    /* ── Agregar alumno ─────────────────────────────────────── */
+    function openAddStudent() {
+      document.getElementById('new-student-name').value = '';
+      openModal('modal-add-student');
+    }
+
+    async function confirmAddStudent() {
+      const name = document.getElementById('new-student-name').value.trim();
+      if (!name) { showToast('Escribe el nombre del alumno'); return; }
+      const id = Date.now().toString();
+      const ns = { id, name, photo: null, sessions: [] };
+      students.push(ns);
+      closeModal('modal-add-student');
+      showLoading('Guardando alumno…');
+      try {
+        await saveStudent(ns);
+        showToast('¡Alumno agregado!');
+      } catch (e) {
+        showToast('⚠️ Error al guardar');
+        console.error(e);
+      } finally {
+        hideLoading();
+        renderStudentList();
+      }
+    }
+
+    /* ── Perfil ─────────────────────────────────────────────── */
+    function openProfile(id) {
+      currentStudentId = id;
+      selectedDate = null;
+      const s = students.find(x => x.id === id);
+      document.getElementById('profile-name-display').textContent = s.name;
+      document.getElementById('profile-sessions-count').textContent = s.sessions.length;
+      document.getElementById('delete-student-name-label').textContent = s.name;
+
+      const wrap = document.getElementById('profile-avatar-wrap');
+      const init = document.getElementById('profile-avatar-initial');
+      if (s.photo) {
+        wrap.innerHTML = `<img src="${s.photo}" alt=""><div class="avatar-change-hint" onclick="APP.triggerAvatarUpload()">Cambiar foto</div>`;
+      } else {
+        init.textContent = s.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      }
+
+      renderDates(s);
+      document.getElementById('session-view-area').innerHTML = '';
+      const pastRow = document.getElementById('past-date-row');
+      if (pastRow) pastRow.classList.remove('visible');
+      document.getElementById('top-bar').innerHTML = `
+        <button class="back-btn" onclick="APP.goBack()">←</button>
+        <div><h1 style="font-size:18px">${s.name}</h1><div class="subtitle">Perfil del Alumno</div></div>`;
+      showScreen('screen-profile');
+    }
+
+    async function confirmDeleteStudent() {
+      showLoading('Eliminando perfil…');
+      try {
+        await deleteDoc(doc(db, 'students', currentStudentId));
+        students = students.filter(x => x.id !== currentStudentId);
+        showToast('Perfil eliminado');
+      } catch (e) {
+        showToast('⚠️ Error al eliminar');
+        console.error(e);
+      } finally {
+        hideLoading();
+      }
+      closeModal('modal-delete-student');
+      goBack();
+    }
+
+    function renderDates(s) {
+      const container = document.getElementById('dates-container');
+      container.innerHTML = '';
+      if (!s.sessions.length) {
+        container.innerHTML = '<span style="color:var(--muted);font-size:13px">Sin sesiones aún</span>';
+        return;
+      }
+      s.sessions.sort((a, b) => a.date.localeCompare(b.date));
+      s.sessions.forEach(sess => {
+        const chip = document.createElement('div');
+        chip.className = 'date-chip' + (selectedDate === sess.date ? ' active' : '');
+        chip.textContent = formatDate(sess.date);
+        chip.onclick = () => { selectedDate = sess.date; renderDates(s); viewSession(sess); };
+        chip.ondblclick = e => startDateEdit(e, chip, sess, s);
+        let pressTimer = null;
+        chip.addEventListener('touchstart', () => {
+          pressTimer = setTimeout(() => startDateEdit({ stopPropagation: () => { } }, chip, sess, s), 600);
+        }, { passive: true });
+        chip.addEventListener('touchend', () => clearTimeout(pressTimer), { passive: true });
+        chip.addEventListener('touchmove', () => clearTimeout(pressTimer), { passive: true });
+        container.appendChild(chip);
+      });
+    }
+
+    function startDateEdit(e, chip, sess, s) {
+      e.stopPropagation();
+      const input = document.createElement('input');
+      input.type = 'date';
+      input.className = 'date-chip-input';
+      input.value = sess.date;
+      chip.replaceWith(input);
+      input.focus();
+      try { input.showPicker(); } catch (_) { }
+      const commit = () => {
+        const nd = input.value;
+        if (!nd || nd === sess.date) { renderDates(s); return; }
+        if (s.sessions.some(x => x.date === nd && x !== sess)) {
+          showToast('Ya existe una sesión con esa fecha'); renderDates(s); return;
+        }
+        if (selectedDate === sess.date) selectedDate = nd;
+        sess.date = nd;
+        save();
+        showToast('Fecha actualizada');
+        renderDates(s);
+        if (selectedDate === nd) viewSession(sess);
+      };
+      input.onchange = commit;
+      input.onblur = () => setTimeout(commit, 150);
+      input.onkeydown = ke => { if (ke.key === 'Enter') input.blur(); if (ke.key === 'Escape') renderDates(s); };
+    }
+
+    function formatDate(d) {
+      const [y, m, day] = d.split('-');
+      return new Date(y, m - 1, day).toLocaleDateString('es', { day: '2-digit', month: 'short' });
+    }
+
+    function viewSession(sess) {
+      const area = document.getElementById('session-view-area');
+      area.innerHTML = `<div class="section-label">Sesión del ${formatDate(sess.date)}</div>`;
+      sess.activities.forEach((act, i) => {
+        const div = document.createElement('div');
+        div.className = 'session-history-item';
+        const obs = act.observations && act.observations.length ? act.observations.join(', ') : '—';
+        div.innerHTML = `
+          <div class="session-history-date">Actividad ${i + 1}: ${act.type}</div>
+          ${act.description ? `<div class="session-history-row">📝 <strong>${act.description}</strong></div>` : ''}
+          <div class="session-history-row">📊 Rendimiento: <strong>${act.control}%</strong></div>
+          <div class="session-history-row">⏱ Tiempo: <strong>${act.time || '—'} min</strong></div>
+          <div class="session-history-row">📋 Observaciones: <strong>${obs}</strong></div>`;
+        area.appendChild(div);
+      });
+      
+      const d = document.createElement('div');
+      d.className = 'session-history-item';
+      d.innerHTML = `<div class="session-history-row">🕐 Duración total: <strong>${sess.duration || '—'} hora(s)</strong></div>`;
+      area.appendChild(d);
+    }
+
+    /* ── Nueva sesión ───────────────────────────────────────── */
+    function showNewSessionForm(dateOverride) {
+      activities = [createActivity()];
+      sessionDuration = null;
+      currentSessionDate = dateOverride || new Date().toISOString().split('T')[0];
+      renderActivities();
+      const s = students.find(x => x.id === currentStudentId);
+      const isPast = currentSessionDate < new Date().toISOString().split('T')[0];
+      document.getElementById('top-bar').innerHTML = `
+        <button class="back-btn" onclick="APP.openProfile('${currentStudentId}')">←</button>
+        <div><h1 style="font-size:18px">${isPast ? '📅 Sesión Pasada' : 'Nueva Sesión'}</h1>
+        <div class="subtitle">${s.name} · ${formatDate(currentSessionDate)}</div></div>`;
+      showScreen('screen-session');
+    }
+
+    function togglePastDatePicker() {
+      const row = document.getElementById('past-date-row');
+      const inp = document.getElementById('past-date-input');
+      const isVisible = row.classList.contains('visible');
+      row.classList.toggle('visible', !isVisible);
+      if (!isVisible) {
+        // set max to yesterday
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        inp.max = yesterday.toISOString().split('T')[0];
+        inp.value = inp.max;
+        inp.focus();
+      }
+    }
+
+    function startPastSession() {
+      const dateVal = document.getElementById('past-date-input').value;
+      if (!dateVal) { showToast('Selecciona una fecha'); return; }
+      const today = new Date().toISOString().split('T')[0];
+      if (dateVal >= today) { showToast('Elige una fecha anterior a hoy'); return; }
+      const s = students.find(x => x.id === currentStudentId);
+      if (s.sessions.find(x => x.date === dateVal)) {
+        showToast('Ya existe sesión para esa fecha'); return;
+      }
+      document.getElementById('past-date-row').classList.remove('visible');
+      showNewSessionForm(dateVal);
+    }
+
+    function createActivity() {
+      return { type: 'Lectura', description: '', control: 50, time: '', observations: [] };
+    }
+
+    function addActivity() { activities.push(createActivity()); renderActivities(); }
+
+    function renderActivities() {
+      const c = document.getElementById('activities-container');
+      c.innerHTML = '';
+      activities.forEach((act, i) => c.appendChild(buildActivityBlock(act, i)));
+    }
+
+    function buildActivityBlock(act, idx) {
+      const block = document.createElement('div');
+      block.className = 'session-block';
+
+      const actTypes = ['Lectura', 'Consonante', 'Oratoria', 'Escritura', 'Comprensión', 'Memoria'];
+
+      const typeChips = actTypes.map(t =>
+        `<div class="chip ${act.type === t ? 'selected' : ''}"
+              onclick="APP.selectType(${idx},'${t}',this)">${t}</div>`
+      ).join('');
+
+      const obsHTML = obsOptions.map(o => {
+        const safe = o.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `<div class="obs-chip ${act.observations.includes(o) ? 'selected' : ''}"
+                     onclick="APP.toggleObs(${idx},'${safe}',this)">
+                  <span class="obs-chip-inner">
+                    <span class="check">${act.observations.includes(o) ? '✓' : ''}</span> ${o}
+                  </span>
+                  <button class="obs-delete-btn"
+                    onclick="APP.deleteObsOption(event,'${safe}',${idx})">✕</button>
+                </div>`;
+      }).join('');
+
+      const durChips = ['1', '2', '3'].map(v =>
+        `<div class="chip green ${sessionDuration === v ? 'selected' : ''}"
+              data-val="${v}" onclick="APP.selectDuration(this)">${v} hora${v > 1 ? 's' : ''}</div>`
+      ).join('');
+
+      block.innerHTML = `
+        <div class="activity-header-row">
+          <span class="activity-num">Actividad ${idx + 1}</span>
+          ${activities.length > 1 ? `<button class="remove-activity-btn" onclick="APP.removeActivity(${idx})">×</button>` : ''}
+        </div>
+        <div class="form-row">
+          <label>Tipo de Actividad</label>
+          <div class="chips-row act-type-chips">${typeChips}</div>
+        </div>
+        <div class="form-row">
+          <label>Descripción (opcional)</label>
+          <input type="text" placeholder="Ej: el aire, oraciones simples…"
+            value="${act.description}"
+            oninput="APP.updateActivity(${idx},'description',this.value)">
+        </div>
+        <div class="form-row">
+          <label>Control / Rendimiento — <span class="slider-val-label">${act.control}%</span></label>
+          <div class="slider-wrap">
+            <div class="slider-track"><div class="slider-fill" style="width:${act.control}%"></div></div>
+            <input type="range" min="0" max="100" step="10" value="${act.control}"
+              oninput="APP.updateSlider(${idx},this)">
+          </div>
+          <div class="slider-ticks"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+        </div>
+        <div class="form-row">
+          <label>Tiempo en esta actividad (min)</label>
+          <input type="text" inputmode="numeric" placeholder="Ej: 20" value="${act.time}"
+            oninput="APP.updateActivity(${idx},'time',this.value)">
+        </div>
+        <div class="form-row">
+          <label>Observaciones</label>
+          <div class="chips-row obs-chips-wrap" style="flex-wrap:wrap">
+            ${obsHTML}
+            <button class="obs-add-btn" onclick="APP.showObsInput(${idx})" title="Agregar ficha">＋</button>
+          </div>
+          <div class="obs-input-row" id="obs-input-row-${idx}" style="display:none">
+            <input type="text" id="new-obs-${idx}" placeholder="Nombre de la ficha…">
+            <button class="obs-confirm-btn" onclick="APP.addCustomObs(${idx})">Agregar</button>
+            <button class="obs-cancel-btn" onclick="APP.hideObsInput(${idx})">✕</button>
+          </div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:8px 0 14px"></div>
+        <div class="form-row" style="margin-bottom:0">
+          <label>Duración total de sesión</label>
+          <div class="chips-row session-dur-chips">${durChips}</div>
+        </div>`;
+      return block;
+    }
+
+    /* ── Guardar sesión ─────────────────────────────────────── */
+    async function saveSession() {
+      const s = students.find(x => x.id === currentStudentId);
+      if (s.sessions.find(x => x.date === currentSessionDate)) {
+        showToast('Ya existe sesión para esa fecha'); return;
+      }
+      s.sessions.push({
+        date: currentSessionDate,
+        activities: JSON.parse(JSON.stringify(activities)),
+        duration: sessionDuration
+      });
+      s.sessions.sort((a, b) => a.date.localeCompare(b.date));
+      showLoading('Guardando sesión…');
+      try {
+        await saveStudent(s);
+        showToast('¡Sesión guardada!');
+        setupListTopBar();
+        renderStudentList();
+        showScreen('screen-list');
+      } catch (e) {
+        showToast('⚠️ Error al guardar sesión');
+        console.error(e);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    /* ── Avatar ─────────────────────────────────────────────── */
+    function triggerAvatarUpload() {
+      document.getElementById('avatar-upload').click();
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        const s = students.find(x => x.id === currentStudentId);
+        s.photo = ev.target.result;
+        showLoading('Guardando foto…');
+        try { await saveStudent(s); }
+        catch (err) { showToast('⚠️ Error guardando foto'); console.error(err); }
+        finally { hideLoading(); }
+        openProfile(currentStudentId);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ── Modal ──────────────────────────────────────────────── */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ── Navegación ─────────────────────────────────────────── */
+    function goBack() { 
+      clearSearch();
+      setupListTopBar(); renderStudentList(); showScreen('screen-list'); 
+    }
+
+    function setupListTopBar() {
+      document.getElementById('top-bar').innerHTML =
+        `<div><h1>INEA 📚</h1><div class="subtitle">Seguimiento de Alumnos</div></div>`;
+    }
+
+    /* ── Helpers actividades ────────────────────────────────── */
+    function selectType(idx, type, el) {
+      activities[idx].type = type;
+      el.closest('.act-type-chips').querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function updateActivity(idx, key, val) { activities[idx][key] = val; }
+
+    function updateSlider(idx, input) {
+      activities[idx].control = parseInt(input.value);
+      const block = input.closest('.session-block');
+      block.querySelector('.slider-fill').style.width = input.value + '%';
+      block.querySelector('.slider-val-label').textContent = input.value + '%';
+    }
+
+    function toggleObs(idx, obs, el) {
+      const arr = activities[idx].observations;
+      if (arr.includes(obs)) {
+        activities[idx].observations = arr.filter(x => x !== obs);
+        el.classList.remove('selected');
+        el.querySelector('.check').textContent = '';
+      } else {
+        arr.push(obs);
+        el.classList.add('selected');
+        el.querySelector('.check').textContent = '✓';
+      }
+    }
+
+    function showObsInput(idx) {
+      document.getElementById(`obs-input-row-${idx}`).style.display = 'flex';
+      document.getElementById(`new-obs-${idx}`).focus();
+    }
+
+    function hideObsInput(idx) {
+      document.getElementById(`obs-input-row-${idx}`).style.display = 'none';
+      document.getElementById(`new-obs-${idx}`).value = '';
+    }
+
+    async function addCustomObs(idx) {
+      const inp = document.getElementById(`new-obs-${idx}`);
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!obsOptions.includes(val)) { obsOptions.push(val); await saveObs(); }
+      if (!activities[idx].observations.includes(val)) activities[idx].observations.push(val);
+      inp.value = '';
+      renderActivities();
+    }
+
+    async function deleteObsOption(e, obs, idx) {
+      e.stopPropagation();
+      obsOptions = obsOptions.filter(x => x !== obs);
+      await saveObs();
+      activities.forEach(act => { act.observations = act.observations.filter(x => x !== obs); });
+      renderActivities();
+    }
+
+    function removeActivity(idx) { activities.splice(idx, 1); renderActivities(); }
+
+    function selectDuration(el) {
+      document.querySelectorAll('.session-dur-chips .chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      sessionDuration = el.dataset.val;
+    }
+
+    /* ── Exponer al HTML (obligatorio con type="module") ────── */
+    window.APP = {
+      openAddStudent, confirmAddStudent,
+      openProfile, confirmDeleteStudent,
+      openModal, closeModal,
+      showNewSessionForm, addActivity, saveSession,
+      triggerAvatarUpload, handleAvatarUpload,
+      goBack, setupListTopBar,
+      selectType, updateActivity, updateSlider,
+      toggleObs, showObsInput, hideObsInput,
+      addCustomObs, deleteObsOption,
+      removeActivity, selectDuration,
+      filterStudents, clearSearch,
+      togglePastDatePicker, startPastSession
+    };
+
+    /* ── Arrancar ───────────────────────────────────────────── */
+    loadData();
+  </script>
+</body>
+
+</html>
